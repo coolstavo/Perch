@@ -91,7 +91,10 @@ final class AgentService: ObservableObject {
             if let data { buf.append(data) }
             if let (path, body) = Self.parse(buf) {
                 let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
-                if path.hasPrefix("/debug/translate") {
+                if path.hasPrefix("/debug/demo") {
+                    Demo.shared.show(path.components(separatedBy: "tab=").last ?? "off")
+                    self.send("{}", on: c)
+                } else if path.hasPrefix("/debug/translate") {
                     // Test hook: translate a fixed phrase with the shared translator.
                     MainActor.assumeIsolated {
                         TranslateHost.model.sourceText = "Good morning, how are you today?"
@@ -603,5 +606,98 @@ final class DownloadsService {
             Activities.shared.show(icon: "arrow.down.circle.fill", seconds: 3, badge: "checkmark.circle.fill", tint: .green)
         }
         known = finished
+    }
+}
+
+// MARK: - Demo mode (for screenshots)
+
+extension Notification.Name {
+    static let perchDemo = Notification.Name("perch.demo")
+}
+
+/// Fills Perch with made-up content on a plain backdrop, so screenshots show nothing personal.
+/// Driven by GET /debug/demo?tab=nook|translate|settings|closed|off on the local port.
+final class Demo: ObservableObject {
+    static let shared = Demo()
+    @Published var active = false
+    private var saved: (style: String, widgets: [Widget], target: String, timerWasRunning: Bool)?
+
+    static var backdrop: some View {
+        LinearGradient(colors: [Color(red: 0.16, green: 0.13, blue: 0.36), Color(red: 0.55, green: 0.25, blue: 0.48),
+                                Color(red: 1.0, green: 0.6, blue: 0.33)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    func show(_ tab: String) {
+        if tab == "off" { stop(); return }
+        if !active { start() }
+        NotificationCenter.default.post(name: .perchDemo, object: tab)
+    }
+
+    private func start() {
+        let settings = Settings.shared, media = MediaService.shared, timer = TimerService.shared
+        let target = MainActor.assumeIsolated { TranslateHost.model.targetCode }
+        saved = (settings.style, settings.widgets, target, timer.running)
+        active = true
+        settings.style = "black"
+        settings.widgets = [.media, .timer, .translate]
+
+        media.demo = true
+        media.source = "Music"
+        media.title = "Golden Hour"
+        media.artist = "The Perches"
+        media.album = "Songs from the Notch"
+        media.duration = 214
+        media.position = 73
+        media.isPlaying = true
+        media.artwork = Self.cover()
+        media.tint = Color(red: 1.0, green: 0.72, blue: 0.42)
+
+        if !timer.running { timer.set(minutes: 25); timer.start() }
+        AgentService.shared.sessions = [
+            AgentSession(id: "demo-1", project: "website", status: .working, update: "Edit Header.tsx", lastSeen: Date(), symbol: "pencil"),
+            AgentSession(id: "demo-2", project: "api", status: .working, update: "Run the test suite", lastSeen: Date(), symbol: "terminal"),
+        ]
+        MainActor.assumeIsolated {
+            TranslateHost.model.targetCode = "ja"
+            TranslateHost.model.sourceText = "Good morning! Shall we get coffee?"
+            TranslateHost.model.translateNow()
+        }
+    }
+
+    private func stop() {
+        guard active, let saved else { return }
+        NotificationCenter.default.post(name: .perchDemo, object: "off")
+        let media = MediaService.shared
+        media.demo = false
+        media.source = nil; media.isPlaying = false; media.artwork = nil; media.tint = .white
+        if !saved.timerWasRunning { TimerService.shared.reset() }
+        AgentService.shared.sessions.removeAll { $0.id.hasPrefix("demo-") }
+        MainActor.assumeIsolated {
+            TranslateHost.model.sourceText = ""
+            TranslateHost.model.targetCode = saved.target
+        }
+        Settings.shared.style = saved.style
+        Settings.shared.widgets = saved.widgets
+        self.saved = nil
+        active = false
+    }
+
+    /// A made-up album cover: a sun setting behind two hills.
+    private static func cover() -> NSImage {
+        let size = NSSize(width: 600, height: 600)
+        let image = NSImage(size: size)
+        image.lockFocus()
+        NSGradient(colors: [NSColor(red: 1.0, green: 0.62, blue: 0.3, alpha: 1), NSColor(red: 0.86, green: 0.3, blue: 0.45, alpha: 1),
+                            NSColor(red: 0.2, green: 0.14, blue: 0.4, alpha: 1)])?
+            .draw(in: NSRect(origin: .zero, size: size), angle: 90)
+        NSColor(red: 1, green: 0.9, blue: 0.6, alpha: 1).setFill()
+        NSBezierPath(ovalIn: NSRect(x: 200, y: 190, width: 200, height: 200)).fill()
+        NSColor(red: 0.24, green: 0.13, blue: 0.36, alpha: 1).setFill()
+        NSBezierPath(ovalIn: NSRect(x: -160, y: -330, width: 560, height: 560)).fill()
+        NSColor(red: 0.15, green: 0.09, blue: 0.28, alpha: 1).setFill()
+        NSBezierPath(ovalIn: NSRect(x: 230, y: -380, width: 620, height: 560)).fill()
+        image.unlockFocus()
+        return image
     }
 }

@@ -11,6 +11,8 @@ Music, timers, a translator, your files and your Claude Code agents, one hover a
 ![macOS 26+](https://img.shields.io/badge/macOS-26%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)
 
+<img src="docs/nook.png" width="820" alt="Perch open: music player, timer and translator">
+
 </div>
 
 Perch is a personal project. Hover the notch (or the small handle on a Mac without one) and it opens into a panel of widgets and tools. When it is closed, it shows what is going on right now: the song that is playing, a running timer, how many agents are working.
@@ -38,6 +40,11 @@ The closed notch stays quiet until something happens:
 - **Volume, brightness, battery, Bluetooth** and finished tasks show up briefly as small icons.
 - The agent count comes with a pixel buddy. Pick the Tokyo Tower, a bird, a little wyrm, or your own picture.
 
+<div align="center">
+<img src="docs/live.png" width="520" alt="The closed notch showing music, a timer and two working agents">
+<br><sub>Music, a timer and two agents, all live at once</sub>
+</div>
+
 ### Make it yours
 
 Open Settings (the gear) to choose:
@@ -47,6 +54,18 @@ Open Settings (the gear) to choose:
 - **Motion**: snappy, smooth or bouncy.
 - **Size and corners**: three panel sizes and a roundness slider.
 - **Widgets and tabs**: turn each one on or off and reorder the widgets.
+
+<div align="center">
+<img src="docs/settings.png" width="820" alt="Perch settings">
+</div>
+
+### Translate
+
+The Translate tab is the full [TranslateBar](https://github.com/coolstavo/TranslateBar) translator, with readings above kanji and romaji underneath.
+
+<div align="center">
+<img src="docs/translate.png" width="820" alt="The Translate tab translating English to Japanese with furigana and romaji">
+</div>
 
 ## Install
 

@@ -76,8 +76,11 @@ final class MediaService: ObservableObject {
         poll()
     }
 
+    /// Demo mode shows a made-up track instead of what is really playing.
+    var demo = false
+
     private func poll() {
-        guard !busy else { return }
+        guard !busy, !demo else { return }
         let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
         let apps = players.filter { running.contains($0.1) }.map(\.0)
         guard !apps.isEmpty else {
@@ -125,6 +128,7 @@ final class MediaService: ObservableObject {
     }
 
     private func apply(_ info: Info?) {
+        guard !demo else { return } // a check already in flight must not overwrite the demo track
         guard let info else {
             source = nil; isPlaying = false
             return
@@ -158,7 +162,7 @@ final class MediaService: ObservableObject {
             }
             let tint = image.map(Self.tint(of:)) ?? .white
             DispatchQueue.main.async {
-                guard self.artKey == key else { return }
+                guard self.artKey == key, !self.demo else { return }
                 withAnimation(.easeInOut(duration: 0.5)) {
                     self.artwork = image
                     self.tint = tint

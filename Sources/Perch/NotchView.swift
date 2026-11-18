@@ -80,6 +80,7 @@ struct NotchRoot: View {
     @ObservedObject private var activities = Activities.shared
     @ObservedObject private var timer = TimerService.shared
     @ObservedObject private var agents = AgentService.shared
+    @ObservedObject private var demo = Demo.shared
 
     var body: some View {
         let size = state.isOpen ? state.openSize : state.closedSize
@@ -128,6 +129,18 @@ struct NotchRoot: View {
             state.setOpen(true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background { if demo.active { Demo.backdrop } }
+        .onReceive(NotificationCenter.default.publisher(for: .perchDemo)) { note in
+            let tab = note.object as? String ?? ""
+            if let open = Tab(rawValue: tab) {
+                state.tab = open
+                state.pinned = true
+                state.setOpen(true)
+            } else {
+                state.pinned = false
+                state.setOpen(false)
+            }
+        }
         .environment(\.colorScheme, .dark)
         .tint(settings.accentColor)
     }
