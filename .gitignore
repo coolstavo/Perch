@@ -1,0 +1,4 @@
+.build/
+Perch.app/
+dist/
+.DS_Store

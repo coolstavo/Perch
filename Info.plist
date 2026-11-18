@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>local.personal.perch</string>
+  <key>CFBundleName</key><string>Perch</string>
+  <key>CFBundleExecutable</key><string>Perch</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSCameraUsageDescription</key><string>Perch shows your camera in the Mirror widget.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Perch shows your upcoming events.</string>
+  <key>NSCalendarsUsageDescription</key><string>Perch shows your upcoming events.</string>
+  <key>NSAppleEventsUsageDescription</key><string>Perch reads and controls playback in Spotify and Music.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>Perch shows when Bluetooth devices connect.</string>
+</dict>
+</plist>
