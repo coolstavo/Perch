@@ -121,4 +121,4 @@ A Swift package with SwiftUI and AppKit, no dependencies.
 
 ## Credits
 
-Made by [Gustavo](https://github.com/coolstavo) with Claude Code. Inspired by the notch companion apps that came before it; Perch is an independent project and is not affiliated with any of them.
+Made by [Gustavo](https://github.com/coolstavo). Inspired by the notch companion apps that came before it; Perch is an independent project and is not affiliated with any of them.
