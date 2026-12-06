@@ -1,0 +1,24 @@
+name: Screenshots
+
+# Runs Perch's demo mode on a Mac with several tints and keeps the screens as an artifact.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - Tools/screenshots.sh
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture
+        run: Tools/screenshots.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/

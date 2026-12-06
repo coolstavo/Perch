@@ -269,24 +269,6 @@ struct SettingsView: View {
                         .help(name == "album" ? "Match the album art" : name.capitalized)
                     }
                 }
-                label("Motion")
-                segments(Settings.motions.map(\.capitalized), selected: Settings.motions.firstIndex(of: settings.motion) ?? 1) {
-                    settings.motion = Settings.motions[$0]
-                }
-                label("Size")
-                segments(Settings.sizes, selected: settings.size) { i in
-                    withAnimation(settings.spring) { settings.size = i }
-                }
-                label("Corner roundness")
-                Slider(value: $settings.corner, in: 10...38).controlSize(.mini)
-                label("Material")
-                segments(["Black", "Frosted", "Liquid Glass"], selected: Settings.styles.firstIndex(of: settings.style) ?? 0) {
-                    settings.style = Settings.styles[$0]
-                }
-                if settings.style != "black" {
-                    label("Glass darkness")
-                    Slider(value: $settings.glassDim, in: 0...0.85).controlSize(.mini)
-                }
                 label("Notch tint")
                 segments(["Off", "Accent", "Custom"], selected: Settings.tints.firstIndex(of: settings.tint) ?? 0) {
                     settings.tint = Settings.tints[$0]
@@ -311,6 +293,24 @@ struct SettingsView: View {
                     Text(settings.tint == "custom" ? "Tints the panel, cards, buttons and highlights."
                                                    : "Tints the panel, cards and buttons in your accent colour.")
                         .font(.system(size: 9)).foregroundStyle(.white.opacity(0.4))
+                }
+                label("Motion")
+                segments(Settings.motions.map(\.capitalized), selected: Settings.motions.firstIndex(of: settings.motion) ?? 1) {
+                    settings.motion = Settings.motions[$0]
+                }
+                label("Size")
+                segments(Settings.sizes, selected: settings.size) { i in
+                    withAnimation(settings.spring) { settings.size = i }
+                }
+                label("Corner roundness")
+                Slider(value: $settings.corner, in: 10...38).controlSize(.mini)
+                label("Material")
+                segments(["Black", "Frosted", "Liquid Glass"], selected: Settings.styles.firstIndex(of: settings.style) ?? 0) {
+                    settings.style = Settings.styles[$0]
+                }
+                if settings.style != "black" {
+                    label("Glass darkness")
+                    Slider(value: $settings.glassDim, in: 0...0.85).controlSize(.mini)
                 }
                 Toggle("Album glow behind player", isOn: $settings.artBackdrop)
             }
