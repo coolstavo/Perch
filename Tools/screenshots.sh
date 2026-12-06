@@ -7,6 +7,17 @@ cd "$(dirname "$0")/.."
 mkdir -p shots
 D=local.personal.perch
 defaults write $D engine -string apple
+defaults write $D skipBluetooth -bool true
+
+# GitHub's Macs start at 1024x768: switch to the largest mode the display offers, if displayplacer can.
+if [[ -n "${CI:-}" ]] && brew install --quiet displayplacer >/dev/null 2>&1; then
+  displayplacer list | tail -40 || true
+  id=$(displayplacer list | awk -F': ' '/^Persistent screen id/{print $2; exit}')
+  best=$(displayplacer list | grep -oE 'mode [0-9]+: res:[0-9]+x[0-9]+' | awk '{split($3,r,/[:x]/); print r[2]*r[3], $0}' | sort -n | tail -1 | grep -oE 'res:[0-9]+x[0-9]+' | cut -d: -f2)
+  [[ -n "$id" && -n "$best" ]] && displayplacer "id:$id res:$best" || true
+  sleep 2
+fi
+system_profiler SPDisplaysDataType | grep -i resolution || true
 defaults write $D hoverOpen -bool false
 
 demo() { curl -fsS "http://127.0.0.1:47821/debug/demo?tab=$1" >/dev/null; sleep 4; }

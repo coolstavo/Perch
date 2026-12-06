@@ -149,6 +149,17 @@ final class TranslationModel: NSObject, ObservableObject, AVSpeechSynthesizerDel
         focusToken += 1
     }
 
+    /// Shows a ready-made translation without asking any engine (used by the demo for screenshots).
+    func showCanned(source: String, result: String) {
+        debounceTask?.cancel()
+        task?.cancel()
+        sourceText = source
+        translatedText = result
+        errorMessage = nil
+        isTranslating = false
+        lastCompletedKey = completionKey(for: source.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     func translateNow() {
         debounceTask?.cancel()
         let text = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)

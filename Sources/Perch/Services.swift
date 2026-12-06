@@ -348,6 +348,8 @@ final class BluetoothService: NSObject {
     private var thread: Thread?
 
     func start() {
+        // Off for automated screenshot runs, where macOS would cover the screen with a permission prompt.
+        guard !UserDefaults.standard.bool(forKey: "skipBluetooth") else { return }
         startedAt = Date()
         // Registering can wait a long time, or for good on a Mac without Bluetooth, which froze Perch at launch.
         // So it runs on a thread of its own, whose run loop also receives the notifications.

@@ -660,8 +660,9 @@ final class Demo: ObservableObject {
         ]
         MainActor.assumeIsolated {
             TranslateHost.model.targetCode = "ja"
-            TranslateHost.model.sourceText = "Good morning! Shall we get coffee?"
-            TranslateHost.model.translateNow()
+            // A fixed result, so the demo needs no network, API key or language download.
+            TranslateHost.model.showCanned(source: "Good morning! Shall we get coffee?",
+                                           result: "おはようございます！コーヒーを飲みませんか？")
         }
     }
 
