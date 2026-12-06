@@ -29,4 +29,9 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/Perch.zip --title "Perch $VERSION" --notes-file notes.md --latest
+          # A release made by hand on GitHub (which also creates the tag) just gets the zip attached.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/Perch.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/Perch.zip --title "Perch $VERSION" --notes-file notes.md --latest
+          fi
