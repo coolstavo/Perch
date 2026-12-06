@@ -88,6 +88,12 @@ struct NotchRoot: View {
                                bottom: state.isOpen ? settings.corner : (state.hasNotch ? 10 : size.height / 2))
         ZStack(alignment: .top) {
             background(shape)
+            if let tint = settings.tintColor, state.isOpen || settings.tintClosed {
+                // A wash of colour over whichever material is chosen, closed notch included.
+                shape.fill(tint.opacity(settings.tintStrength))
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
             // Each state is laid out at its own final size and revealed by the growing shape,
             // so nothing reflows or stretches mid-animation.
             if state.isOpen {
@@ -119,6 +125,8 @@ struct NotchRoot: View {
             return true
         }
         .animation(settings.spring, value: settings.corner)
+        .animation(settings.spring, value: settings.tint)
+        .animation(settings.spring, value: settings.tintClosed)
         .onReceive(NotificationCenter.default.publisher(for: .perchOpenTranslate)) { _ in
             withAnimation(settings.spring) { state.tab = .translate }
         }
