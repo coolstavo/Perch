@@ -116,6 +116,9 @@ struct NotchRoot: View {
             }
         }
         .shadow(color: .black.opacity(state.isOpen ? 0.5 : 0), radius: 18, y: 10)
+        // A soft glow of the tint around the notch.
+        .shadow(color: (settings.tintColor ?? .clear).opacity(state.isOpen ? 0.45 : settings.tintClosed ? 0.3 : 0),
+                radius: state.isOpen ? 26 : 10, y: state.isOpen ? 6 : 2)
         .contentShape(shape)
         .onTapGesture { if !state.isOpen { state.setOpen(true) } }
         .onDrop(of: [.fileURL], isTargeted: $state.dropTargeted) { providers in
@@ -481,6 +484,7 @@ struct HeaderButton: View {
 struct Card<Content: View>: View {
     var title: String?
     @ViewBuilder var content: Content
+    @ObservedObject private var settings = Settings.shared
     @State private var hover = false
 
     var body: some View {
@@ -494,10 +498,18 @@ struct Card<Content: View>: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(hover ? 0.1 : 0.07)))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(hover ? 0.12 : 0.05)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(cardFill.opacity(hover ? 0.1 : 0.07)))
+        .background {
+            if let tint = settings.tintColor {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(settings.tintStrength * 0.35))
+            }
+        }
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder((settings.tintColor ?? .white).opacity(hover ? 0.22 : settings.tintColor == nil ? 0.05 : 0.14)))
         .onHover { h in withAnimation(.easeOut(duration: 0.2)) { hover = h } }
     }
+
+    private var cardFill: Color { settings.tintColor == nil ? .white : .white.opacity(0.7) }
 }
 
 struct NookView: View {

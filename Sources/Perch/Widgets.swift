@@ -495,6 +495,10 @@ struct Chip: ButtonStyle {
             .font(.system(size: 10, weight: .semibold))
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(Capsule().fill(.white.opacity(active ? 0.22 : 0.08)))
+            .background {
+                // Buttons pick up the notch tint too.
+                if let tint = Settings.shared.tintColor { Capsule().fill(tint.opacity(active ? 0.3 : 0.12)) }
+            }
             .opacity(configuration.isPressed ? 0.7 : 1)
             .scaleEffect(configuration.isPressed ? 0.9 : 1)
             .animation(.spring(response: 0.24, dampingFraction: 0.55), value: configuration.isPressed)

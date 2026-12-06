@@ -60,7 +60,8 @@ final class Settings: ObservableObject {
     @Published var corner: Double { didSet { d.set(corner, forKey: "corner") } }
     @Published var glassDim: Double { didSet { d.set(glassDim, forKey: "glassDim") } }
     @Published var hoverDelay: Double { didSet { d.set(hoverDelay, forKey: "hoverDelay") } }
-    /// Colour wash over the whole notch: "off", "accent" (follows the accent colour) or "custom" (tintHue).
+    /// Colour wash over all of Perch (panel, cards, buttons, closed notch):
+    /// "off", "accent" (follows the accent colour) or "custom" (tintHue, which then also replaces the accent).
     @Published var tint: String { didSet { d.set(tint, forKey: "tint") } }
     @Published var tintHue: Double { didSet { d.set(tintHue, forKey: "tintHue") } }
     @Published var tintStrength: Double { didSet { d.set(tintStrength, forKey: "tintStrength") } }
@@ -106,7 +107,15 @@ final class Settings: ObservableObject {
         }
     }
 
+    /// The colour Perch highlights things in. With a custom notch tint, the whole UI follows that colour.
     var accentColor: Color {
+        tint == "custom" ? customTint : pickedAccent
+    }
+
+    private var customTint: Color { Color(hue: tintHue, saturation: 0.75, brightness: 1) }
+
+    /// The accent chosen in Settings, before any custom tint.
+    var pickedAccent: Color {
         switch accent {
         case "album": return MediaService.shared.tint
         case "blue": return Color(red: 0.35, green: 0.62, blue: 1)
@@ -121,8 +130,8 @@ final class Settings: ObservableObject {
     /// The colour of the notch tint, or nil when it is off.
     var tintColor: Color? {
         switch tint {
-        case "accent": return accentColor
-        case "custom": return Color(hue: tintHue, saturation: 0.75, brightness: 1)
+        case "accent": return pickedAccent
+        case "custom": return customTint
         default: return nil
         }
     }

@@ -308,6 +308,9 @@ struct SettingsView: View {
                     label("Tint strength")
                     Slider(value: $settings.tintStrength, in: 0.1...0.9).controlSize(.mini)
                     Toggle("Tint the closed notch too", isOn: $settings.tintClosed)
+                    Text(settings.tint == "custom" ? "Tints the panel, cards, buttons and highlights."
+                                                   : "Tints the panel, cards and buttons in your accent colour.")
+                        .font(.system(size: 9)).foregroundStyle(.white.opacity(0.4))
                 }
                 Toggle("Album glow behind player", isOn: $settings.artBackdrop)
             }

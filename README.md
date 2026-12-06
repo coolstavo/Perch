@@ -51,7 +51,7 @@ Open Settings (the gear) to choose:
 
 - **Material**: solid black, a dark frosted blur, or real Liquid Glass. The notch stays black unless you tint it.
 - **Accent colour**: six colours, or match the album art.
-- **Notch tint**: wash the whole notch, open and closed, in your accent colour or any colour you like, as strong or as faint as you want.
+- **Tint**: colour all of Perch (panel, cards, buttons and the closed notch) in your accent colour or any colour you like, as strong or as faint as you want.
 - **Motion**: snappy, smooth or bouncy.
 - **Size and corners**: three panel sizes and a roundness slider.
 - **Widgets and tabs**: turn each one on or off and reorder the widgets.
