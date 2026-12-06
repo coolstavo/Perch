@@ -49,8 +49,9 @@ The closed notch stays quiet until something happens:
 
 Open Settings (the gear) to choose:
 
-- **Material**: solid black, a dark frosted blur, or real Liquid Glass. The notch itself always stays black.
+- **Material**: solid black, a dark frosted blur, or real Liquid Glass. The notch stays black unless you tint it.
 - **Accent colour**: six colours, or match the album art.
+- **Tint**: colour all of Perch (panel, cards, buttons and the closed notch) in your accent colour or any colour you like, as strong or as faint as you want.
 - **Motion**: snappy, smooth or bouncy.
 - **Size and corners**: three panel sizes and a roundness slider.
 - **Widgets and tabs**: turn each one on or off and reorder the widgets.

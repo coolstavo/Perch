@@ -39,6 +39,7 @@ final class Settings: ObservableObject {
     static let motions = ["snappy", "smooth", "bouncy"]
     static let sizes = ["S", "M", "L"]
     static let styles = ["black", "frosted", "glass"]
+    static let tints = ["off", "accent", "custom"]
     private let d = UserDefaults.standard
 
     @Published var glass: Bool { didSet { d.set(glass, forKey: "glass") } }
@@ -59,11 +60,19 @@ final class Settings: ObservableObject {
     @Published var corner: Double { didSet { d.set(corner, forKey: "corner") } }
     @Published var glassDim: Double { didSet { d.set(glassDim, forKey: "glassDim") } }
     @Published var hoverDelay: Double { didSet { d.set(hoverDelay, forKey: "hoverDelay") } }
+    /// Colour wash over all of Perch (panel, cards, buttons, closed notch):
+    /// "off", "accent" (follows the accent colour) or "custom" (tintHue, which then also replaces the accent).
+    @Published var tint: String { didSet { d.set(tint, forKey: "tint") } }
+    @Published var tintHue: Double { didSet { d.set(tintHue, forKey: "tintHue") } }
+    @Published var tintStrength: Double { didSet { d.set(tintStrength, forKey: "tintStrength") } }
+    /// Also tint the closed notch, not only the open panel.
+    @Published var tintClosed: Bool { didSet { d.set(tintClosed, forKey: "tintClosed") } }
     @Published var widgets: [Widget] { didSet { d.set(widgets.map(\.rawValue), forKey: "widgets") } }
 
     private init() {
         d.register(defaults: ["hoverOpen": true, "mediaActivity": true, "hud": true, "haptics": true,
-                              "artBackdrop": true, "accent": "album", "motion": "smooth", "size": 1, "corner": 24.0, "glassDim": 0.5])
+                              "artBackdrop": true, "accent": "album", "motion": "smooth", "size": 1, "corner": 24.0, "glassDim": 0.5,
+                              "tint": "off", "tintHue": 0.6, "tintStrength": 0.35, "tintClosed": true])
         glass = d.bool(forKey: "glass")
         hoverOpen = d.bool(forKey: "hoverOpen")
         showMediaActivity = d.bool(forKey: "mediaActivity")
@@ -81,6 +90,10 @@ final class Settings: ObservableObject {
         corner = d.double(forKey: "corner")
         glassDim = d.double(forKey: "glassDim")
         hoverDelay = d.double(forKey: "hoverDelay")
+        tint = d.string(forKey: "tint") ?? "off"
+        tintHue = d.double(forKey: "tintHue")
+        tintStrength = d.double(forKey: "tintStrength")
+        tintClosed = d.bool(forKey: "tintClosed")
         let saved = (d.stringArray(forKey: "widgets") ?? []).compactMap(Widget.init(rawValue:))
         widgets = d.object(forKey: "widgets") == nil ? [.media, .calendar, .todo, .timer] : saved
     }
@@ -94,7 +107,15 @@ final class Settings: ObservableObject {
         }
     }
 
+    /// The colour Perch highlights things in. With a custom notch tint, the whole UI follows that colour.
     var accentColor: Color {
+        tint == "custom" ? customTint : pickedAccent
+    }
+
+    private var customTint: Color { Color(hue: tintHue, saturation: 0.75, brightness: 1) }
+
+    /// The accent chosen in Settings, before any custom tint.
+    var pickedAccent: Color {
         switch accent {
         case "album": return MediaService.shared.tint
         case "blue": return Color(red: 0.35, green: 0.62, blue: 1)
@@ -103,6 +124,15 @@ final class Settings: ObservableObject {
         case "orange": return Color(red: 1, green: 0.62, blue: 0.25)
         case "green": return Color(red: 0.4, green: 0.9, blue: 0.55)
         default: return .white
+        }
+    }
+
+    /// The colour of the notch tint, or nil when it is off.
+    var tintColor: Color? {
+        switch tint {
+        case "accent": return pickedAccent
+        case "custom": return customTint
+        default: return nil
         }
     }
 

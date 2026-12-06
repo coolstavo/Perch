@@ -287,6 +287,31 @@ struct SettingsView: View {
                     label("Glass darkness")
                     Slider(value: $settings.glassDim, in: 0...0.85).controlSize(.mini)
                 }
+                label("Notch tint")
+                segments(["Off", "Accent", "Custom"], selected: Settings.tints.firstIndex(of: settings.tint) ?? 0) {
+                    settings.tint = Settings.tints[$0]
+                }
+                if settings.tint == "custom" {
+                    HStack(spacing: 6) {
+                        Circle().fill(settings.tintColor ?? .white).frame(width: 13, height: 13)
+                        VStack(spacing: 2) {
+                            Slider(value: $settings.tintHue, in: 0...1).controlSize(.mini)
+                            Capsule()
+                                .fill(LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 6).map {
+                                    Color(hue: $0, saturation: 0.75, brightness: 1)
+                                }, startPoint: .leading, endPoint: .trailing))
+                                .frame(height: 3)
+                        }
+                    }
+                }
+                if settings.tint != "off" {
+                    label("Tint strength")
+                    Slider(value: $settings.tintStrength, in: 0.1...0.9).controlSize(.mini)
+                    Toggle("Tint the closed notch too", isOn: $settings.tintClosed)
+                    Text(settings.tint == "custom" ? "Tints the panel, cards, buttons and highlights."
+                                                   : "Tints the panel, cards and buttons in your accent colour.")
+                        .font(.system(size: 9)).foregroundStyle(.white.opacity(0.4))
+                }
                 Toggle("Album glow behind player", isOn: $settings.artBackdrop)
             }
             column("Behaviour") {
