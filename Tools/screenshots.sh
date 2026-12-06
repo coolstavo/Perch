@@ -27,7 +27,6 @@ shoot() {
     screencapture -x shots/diagnose.png || true
     sample Perch 2 -file shots/sample.txt >/dev/null 2>&1 || true
     head -80 shots/sample.txt || true
-    log show --last 2m --predicate 'process == "Perch"' --style compact | tail -40 || true
     exit 1
   fi
   sleep 3

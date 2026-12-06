@@ -345,11 +345,30 @@ final class BluetoothService: NSObject {
     static let shared = BluetoothService()
     private var startedAt = Date()
     private var notification: IOBluetoothUserNotification?
+    private var thread: Thread?
 
     func start() {
         startedAt = Date()
-        notification = IOBluetoothDevice.register(forConnectNotifications: self,
-                                                  selector: #selector(connected(_:device:)))
+        // Registering can wait a long time, or for good on a Mac without Bluetooth, which froze Perch at launch.
+        // So it runs on a thread of its own, whose run loop also receives the notifications.
+        let thread = Thread { [weak self] in
+            guard let self else { return }
+            self.notification = IOBluetoothDevice.register(forConnectNotifications: self,
+                                                           selector: #selector(self.connected(_:device:)))
+            RunLoop.current.add(NSMachPort(), forMode: .default) // keeps the run loop alive
+            RunLoop.current.run()
+        }
+        thread.name = "perch.bluetooth"
+        thread.qualityOfService = .utility
+        thread.start()
+        self.thread = thread
+    }
+
+    private func show(_ device: IOBluetoothDevice, badge: String, tint: Color) {
+        let icon = icon(for: device)
+        DispatchQueue.main.async {
+            Activities.shared.show(icon: icon, seconds: 3, badge: badge, tint: tint)
+        }
     }
 
     private func icon(for device: IOBluetoothDevice) -> String {
@@ -367,12 +386,12 @@ final class BluetoothService: NSObject {
         device.register(forDisconnectNotification: self, selector: #selector(disconnected(_:device:)))
         // Registration replays already-connected devices; ignore those.
         guard Date().timeIntervalSince(startedAt) > 3 else { return }
-        Activities.shared.show(icon: icon(for: device), seconds: 3, badge: "checkmark.circle.fill", tint: .green)
+        show(device, badge: "checkmark.circle.fill", tint: .green)
     }
 
     @objc private func disconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         note.unregister()
-        Activities.shared.show(icon: icon(for: device), seconds: 3, badge: "xmark.circle.fill", tint: .red)
+        show(device, badge: "xmark.circle.fill", tint: .red)
     }
 }
 
