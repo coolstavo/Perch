@@ -92,6 +92,8 @@ cd Perch && ./build.sh run
 
 That builds `Perch.app` in the project folder and launches it. `./release.sh` builds the universal zip for a release.
 
+GitHub also builds the zip on every push. To publish a release, add its notes under a new version heading in `CHANGELOG.md` and push a tag such as `v0.3.0`: the release is created with the zip attached.
+
 ## Permissions
 
 macOS asks for each of these the first time the matching feature is used. Decline one and only that feature stays off.
