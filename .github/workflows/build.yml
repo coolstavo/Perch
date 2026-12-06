@@ -1,0 +1,21 @@
+name: Build
+
+# Builds the universal Perch.zip on a Mac and keeps it as a downloadable artifact of the run.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Perch.zip
+        run: ./release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Perch
+          path: dist/Perch.zip
