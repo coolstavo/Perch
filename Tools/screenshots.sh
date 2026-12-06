@@ -20,6 +20,16 @@ shoot() {
   defaults write $D tintClosed -bool true
   open Perch.app
   for i in {1..30}; do curl -fsS "http://127.0.0.1:47821/debug/demo?tab=closed" >/dev/null 2>&1 && break; sleep 1; done
+  if ! curl -fsS "http://127.0.0.1:47821/debug/demo?tab=closed" >/dev/null 2>&1; then
+    echo "Perch is not answering on 47821"
+    pgrep -lx Perch || echo "Perch is not running"
+    lsof -nP -iTCP:47821 || true
+    screencapture -x shots/diagnose.png || true
+    sample Perch 2 -file shots/sample.txt >/dev/null 2>&1 || true
+    head -80 shots/sample.txt || true
+    log show --last 2m --predicate 'process == "Perch"' --style compact | tail -40 || true
+    exit 1
+  fi
   sleep 3
   for tab in ${=5}; do
     demo "$tab"
