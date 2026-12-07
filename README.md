@@ -60,6 +60,24 @@ Open Settings (the gear) to choose:
 <img src="docs/settings.png" width="820" alt="Perch settings">
 </div>
 
+### Tint
+
+Settings › Look › Notch tint colours all of Perch: the panel, the cards, the buttons, a soft glow around it and the closed notch. Follow your accent colour, or pick any colour with the hue slider and set how strong it is.
+
+<div align="center">
+<img src="docs/tint.png" width="820" alt="Perch tinted blue">
+<br><sub>A custom blue tint</sub>
+<br><br>
+<img src="docs/tint-colours.png" width="620" alt="Perch tinted to match the album art, pink and green">
+<br><sub>Following the album art, pink and green</sub>
+<br><br>
+<img src="docs/tint-closed.png" width="440" alt="The closed notch tinted three ways">
+<br><sub>The closed notch, tinted too</sub>
+<br><br>
+<img src="docs/tint-settings.png" width="820" alt="The tint controls in Settings">
+<br><sub>The tint controls in Settings</sub>
+</div>
+
 ### Translate
 
 The Translate tab is the full [TranslateBar](https://github.com/coolstavo/TranslateBar) translator, with readings above kanji and romaji underneath.
@@ -140,6 +158,7 @@ A Swift package with SwiftUI and AppKit, no dependencies.
 | `Sources/Perch/Extras.swift` | Claude Code agents, lyrics, file conversion |
 | `Sources/Perch/TranslateBar/` | The translator, shared with [TranslateBar](https://github.com/coolstavo/TranslateBar) |
 | `Tools/make-icon.swift` | Draws the app icon |
+| `Tools/screenshots.sh` | Captures the tint screenshots in demo mode (run by GitHub on a Mac) |
 
 ## Credits
 
